@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jojo Combat : jouer sur téléphone, PC et casque VR</title>
+<meta name="description" content="Jeu de combat : 50 combattants, 16 arènes, solo avec histoire, versus à deux manettes, en ligne par code et réalité virtuelle.">
+<meta name="theme-color" content="#0d1220"><link rel="icon" href="jeu/img/icone-192.png"><meta property="og:title" content="Jojo Combat"><meta property="og:image" content="https://johnmooz.github.io/jojo-combat-/rayon.webp">
+<style>
+@font-face{font-family:Anton;src:url(jeu/lib/anton.woff2);font-display:swap}@font-face{font-family:Barlow;font-weight:600;src:url(jeu/lib/barlow600.woff2);font-display:swap}@font-face{font-family:Barlow;font-weight:700;src:url(jeu/lib/barlow700.woff2);font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#0d1220;color:#fff1d6;font:600 20px/1.45 Barlow,"Arial Narrow",sans-serif}
+header{min-height:min(70vh,620px);display:flex;align-items:flex-end;background:linear-gradient(#0d122000 35%,#0d1220),url(rayon.webp) 30% center/cover}
+.w{width:min(1080px,100%);margin:0 auto;padding:22px 20px}
+a.r{position:absolute;top:16px;left:16px;color:#fff1d6;background:#0d1220d8;border:1px solid #4a5878;border-radius:8px;padding:9px 15px;text-decoration:none}
+h1{font:400 clamp(58px,13vw,132px)/.92 Anton,sans-serif;margin:0 0 14px;transform:skewX(-7deg);transform-origin:left bottom}h1 b{font-weight:400;color:#ff4a1c}
+h2{font:400 32px/1.15 Anton,sans-serif;margin:44px 0 14px}p{margin:0 0 12px;max-width:66ch}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:14px}.ch>div{background:#1a2238;border-radius:12px;padding:20px;display:flex;flex-direction:column}.ch h2{margin:0 0 6px;font-size:27px}.ch p{flex:1;color:#cdd5e6}
+.bo,button{display:block;width:100%;text-align:center;font:700 21px Barlow,sans-serif;color:#180a04;background:#ff6a3c;border:0;border-radius:8px;padding:15px 18px;text-decoration:none;cursor:pointer}.bo:hover,button:hover{background:#ffc22e}button:disabled{background:#4a5878;color:#fff;cursor:default}.bo+.bo{margin-top:10px}.sec{background:#33405f;color:#fff}.sec:hover{color:#180a04}
+a:focus-visible,button:focus-visible{outline:3px solid #29c3f2;outline-offset:3px}a{color:#ffc22e}
+progress{display:block;width:100%;height:16px;margin:6px 0 8px;accent-color:#ff4a1c}[hidden]{display:none!important}.s{color:#b4bfd6;font-size:18px}.err{color:#ffa58c}.ok{color:#8fe6ae}
+ol{padding-left:24px;max-width:66ch}li{margin:8px 0}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto;border-radius:8px;display:block}figcaption{color:#b4bfd6;font-size:18px;margin-top:6px}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #33405f;vertical-align:top}thead th{color:#ffc22e}tbody th{font-weight:700}
+</style></head><body>
+<a class="r" href="https://johnmooz.github.io/news/">← Portail</a>
+<header><div class="w"><h1>Jojo<br><b>Combat</b></h1><p>50 combattants inventés, 16 arènes, une histoire avant chaque combat. Seul, à deux sur le même écran, en ligne ou en réalité virtuelle.</p></div></header>
+<main class="w"><section class="ch">
+<div><h2>PC, dans le navigateur</h2><p>Rien à installer. Clavier, ou une à deux manettes.</p><a class="bo" href="jeu/">Jouer maintenant</a></div>
+<div><h2>iPhone et iPad</h2><p>S'ajoute à l'écran d'accueil avec Safari, s'ouvre en plein écran et marche ensuite sans internet.</p><a class="bo" href="jeu/installer.html">Installer sur iPhone</a><a class="bo sec" href="jeu/">Jouer sans installer</a></div>
+<div><h2>Android</h2><p>Installation depuis Chrome, ou avec le fichier APK.</p><a class="bo" href="jeu/installer.html">Installer sur Android</a><a class="bo sec" href="Jojo_Combat.apk" download>Télécharger l'APK (19 Mo)</a></div>
+<div><h2>Casque Quest, sans installer</h2><p>Ouvre cette page dans le navigateur du casque, lance le jeu, puis choisis « Réalité virtuelle ».</p><a class="bo" href="jeu/">Ouvrir le jeu</a></div>
+<div><h2>Casque Quest, avec l'APK</h2><p>Le jeu complet dans tes applications, jouable sans internet. L'installation est expliquée plus bas.</p><a class="bo" href="Jojo_Combat.apk" download>Télécharger l'APK (19 Mo)</a></div>
+<div><h2>PC Windows</h2><p>Réglé d'office sur la qualité d'image maximale. Windows 64 bits, sans compte, jouable sans internet.</p><button id="b">Télécharger pour Windows (164 Mo)</button></div>
+</section><progress id="p" max="1" value="0" hidden></progress><p id="m" class="s" role="status">Version 1. Le jeu est gratuit.</p>
+<h2>En images</h2><div class="g"><figure><img loading="lazy" src="speciale.webp" width="1600" height="900" alt="L'animation d'une attaque spéciale"><figcaption>L'animation d'une attaque spéciale</figcaption></figure><figure><img loading="lazy" src="dojo.webp" width="1600" height="900" alt="Shiro contre Kurogane au dojo"><figcaption>Shiro contre Kurogane au dojo</figcaption></figure><figure><img loading="lazy" src="choix.webp" width="1600" height="900" alt="Le choix des combattants"><figcaption>Le choix des combattants</figcaption></figure><figure><img loading="lazy" src="neon.webp" width="1600" height="900" alt="Turbo-Mamie contre KR-0N sur les toits"><figcaption>Turbo-Mamie contre KR-0N sur les toits</figcaption></figure><figure><img loading="lazy" src="histoire.webp" width="1600" height="900" alt="Une histoire avant chaque combat"><figcaption>Une histoire avant chaque combat</figcaption></figure><figure><img loading="lazy" src="bonus.webp" width="1600" height="900" alt="Un stage bonus : démolir la voiture"><figcaption>Un stage bonus : démolir la voiture</figcaption></figure></div>
+<h2>Commandes</h2><div class="tb"><table><thead><tr><th>Action</th><th>Clavier, joueur 1</th><th>Clavier, joueur 2</th><th>Manette</th><th>Casque</th></tr></thead><tbody>
+<tr><th>Bouger, sauter</th><td>Z Q S D</td><td>Flèches</td><td>Stick gauche ou croix</td><td>Stick gauche</td></tr>
+<tr><th>Poings faible, moyen, fort</th><td>U I O</td><td>Pavé 4 5 6</td><td>X Y RB</td><td>A, B, gâchette droite</td></tr>
+<tr><th>Pieds faible, moyen, fort</th><td>J K L</td><td>Pavé 1 2 3</td><td>A B RT</td><td>X, Y, gâchette gauche</td></tr>
+<tr><th>Coup spécial facile</th><td>H</td><td>Pavé 0</td><td>LB</td><td>Poignée gauche</td></tr>
+<tr><th>Attaque spéciale</th><td>Y</td><td>Pavé +</td><td>LT</td><td>Poignée droite</td></tr>
+<tr><th>Projection</th><td>G</td><td>Pavé .</td><td>Stick droit enfoncé</td><td>A et X</td></tr>
+<tr><th>Pause</th><td colspan="2">Échap</td><td>Start</td><td>Stick enfoncé</td></tr></tbody></table></div>
+<h2>Les combinaisons</h2><p>Chaque combattant a six coups spéciaux et une attaque spéciale. La liste complète est dans le menu Pause.</p><div class="tb"><table><tbody>
+<tr><th>Bas, avant, poing ou pied</th><td>Deux coups différents</td></tr><tr><th>Bas, arrière, poing ou pied</th><td>Deux autres coups</td></tr><tr><th>Arrière maintenu, puis avant et poing ou pied</th><td>Coup chargé. La jauge jaune suffit, trois secondes donnent la version la plus forte.</td></tr><tr><th>Bas, avant, bas, avant, poing</th><td>Attaque spéciale, quand la barre de puissance est pleine</td></tr></tbody></table></div>
+<h2>Installer l'APK sur le casque</h2><ol><li>Sur ton téléphone, dans l'application Meta Horizon, active le <b>mode développeur</b> du casque.</li><li>Sur ton ordinateur, installe <b>SideQuest</b> ou <b>Meta Quest Developer Hub</b>, branche le casque en USB et accepte la demande qui s'affiche dedans.</li><li>Fais glisser <b>Jojo_Combat.apk</b> dans la fenêtre du logiciel.</li><li>Dans le casque, ouvre tes applications, choisis <b>Sources inconnues</b>, puis <b>Jojo Combat</b>.</li><li>Le jeu s'ouvre dans le navigateur du casque : choisis <b>Réalité virtuelle</b>.</li></ol>
+<h2>Lancer la version Windows</h2><ol><li>Fais un clic droit sur le zip téléchargé, puis <b>Extraire tout</b>.</li><li>Ouvre le dossier et double-clique sur <b>Jojo Combat.exe</b>.</li><li>Si Windows affiche un avertissement, clique sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b> : le jeu n'est pas signé.</li></ol>
+<h2>Jouer en ligne</h2><p>Menu « En ligne », puis « Créer une partie » : tu reçois un code de quatre lettres à donner à ton ami. Gratuit et sans compte.</p>
+<p class="s">Personnages, décors, musiques et histoires sont originaux.</p></main>
+<script>
+// La version Windows dépasse la taille permise par GitHub : elle est stockée en morceaux, réunis ici en un seul zip.
+const NOM='Jojo_Combat_Windows.zip',P=[["Jojo_Combat_Windows.zip.001", 47185920, "f8a57af92ffbf814f8cd6dd8126638786db4b1a5aac16f9efc51104499698bd0"], ["Jojo_Combat_Windows.zip.002", 47185920, "63e78c3cc400024bed5fff504e72095566c28e62320d24120a15dec5a3431a3c"], ["Jojo_Combat_Windows.zip.003", 47185920, "034b7be1928446b3aa9f30d5bd200a159a2d7d25953585a0d4169a97bb165ac5"], ["Jojo_Combat_Windows.zip.004", 22307969, "c5410994acd599569adcdf433af71c7b60bea36c67871ce133e758f14fdc2e90"]],TOTAL=163865729;
+const $=i=>document.getElementById(i),B=$('b'),G=$('p'),M=$('m'),Mo=n=>Math.round(n/1e6);let run=false,url=null;
+const dit=(t,c='s')=>{M.textContent=t;M.className=c};
+async function part([n,taille,sha],vu){for(let e=0;;e++){try{const r=await fetch(n);if(!r.ok)throw Error('erreur '+r.status);const L=[],R=r.body.getReader();let k=0;for(;;){const{done,value}=await R.read();if(done)break;L.push(value);k+=value.length;vu(k)}const b=new Blob(L);if(b.size!=taille)throw Error('morceau incomplet');if(crypto.subtle){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!=sha)throw Error('morceau abîmé')}return b}catch(x){if(e>=3)throw x;vu(0);await new Promise(r=>setTimeout(r,1500*(e+1)))}}}
+const donne=()=>{const a=document.createElement('a');a.href=url;a.download=NOM;document.body.append(a);a.click();a.remove()};
+B.onclick=async()=>{if(url)return donne();if(!/Windows/i.test(navigator.userAgent)&&!B.dataset.ok){B.dataset.ok=1;B.textContent='Télécharger quand même';return dit('Ce jeu ne fonctionne que sur un PC Windows. Ouvre plutôt cette page depuis ton PC.','err')}
+ run=true;B.disabled=true;B.textContent='Téléchargement en cours…';G.hidden=false;const t0=performance.now(),F=[];let fait=0;
+ try{for(const p of P){F.push(await part(p,k=>{const n=fait+k,v=n/((performance.now()-t0)/1000),s=Math.round((TOTAL-n)/v);G.value=n/TOTAL;dit(`${Mo(n)} sur ${Mo(TOTAL)} Mo${n>8e6?', encore '+(s>90?Math.round(s/60)+' min':s+' s')+' environ':''}. Laisse cette page ouverte.`)}));fait+=p[1]}
+  url=URL.createObjectURL(new Blob(F,{type:'application/zip'}));donne();dit('Terminé : le fichier est dans ton dossier Téléchargements.','ok');B.textContent='Enregistrer à nouveau'}
+ catch(x){dit('Le téléchargement a échoué ('+x.message+'). Vérifie ta connexion et réessaie.','err');B.textContent='Réessayer'}
+ run=false;B.disabled=false};
+addEventListener('beforeunload',e=>{if(run)e.preventDefault()});
+</script></body></html>

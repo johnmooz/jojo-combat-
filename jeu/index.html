@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jojo Combat</title>
+<meta name="description" content="Jeu de combat : 50 combattants, 16 arènes, solo avec histoire, versus, en ligne et réalité virtuelle.">
+<meta name="theme-color" content="#0d1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jojo Combat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="img/icone.png"><link rel="apple-touch-icon" href="img/icone.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Anton;src:url(lib/anton.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(lib/barlow600.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(lib/barlow700.woff2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;color:#fff1d6;font:600 18px "Barlow Condensed",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#ui{z-index:2}
+#att{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#0d1220;font-size:26px}
+#tac{position:fixed;inset:0;z-index:3;pointer-events:none}[hidden]{display:none!important}
+.joy{position:absolute;left:0;bottom:0;width:42%;height:66%;pointer-events:auto}.an{position:absolute;left:calc(var(--u)*5 + env(safe-area-inset-left));bottom:calc(var(--u)*6 + env(safe-area-inset-bottom));width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:3px solid #fff1d680;background:#0d122055}.an i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:#fff1d6cc}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #fff1d6b0;color:#fff;font:700 calc(var(--u)*2)/1 "Barlow Condensed",sans-serif;padding:0;opacity:.74}.tb b{display:block;font-size:calc(var(--u)*2.4)}.tb.on{opacity:1;transform:scale(.93);filter:brightness(1.4)}.p{background:#d83a14}.k{background:#14689a}.s{background:#4a2f8a}.u{background:#c88a00}.z{background:#1a2238;border-radius:12px}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<canvas id="jeu"></canvas><div id="tac" hidden></div><div id="att">Chargement…</div>
+<noscript>Active JavaScript pour jouer à Jojo Combat.</noscript>
+<script type="module" src="js/main.js"></script>
+<script>addEventListener('error',e=>{const a=document.getElementById('att');if(a)a.textContent='Le jeu n\'a pas pu démarrer sur ce navigateur. Essaie avec Chrome, Edge, Firefox ou Safari à jour.'});if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('hors-ligne.js').catch(()=>{});</script>
+</body></html>
