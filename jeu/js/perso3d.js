@@ -22,25 +22,37 @@ export function details(){if(det)return det;const N=256,L=10,D=new Uint8Array(N*
   for(let l=0;l<L;l++){let m=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)m+=hh[x+N*y]=H[l](x,y);m/=N*N;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(x+N*(y+N*l))*4,a=hh[(x+1)%N+N*y]-hh[(x+N-1)%N+N*y],b=hh[x+N*((y+1)%N)]-hh[x+N*((y+N-1)%N)];D[o]=128+max(-127,min(127,-a*F[l]*127));D[o+1]=128+max(-127,min(127,-b*F[l]*127));D[o+2]=max(0,min(255,128+(hh[x+N*y]-m)*255));D[o+3]=255}}
   det=new THREE.DataArrayTexture(D,N,N,L);det.wrapS=det.wrapT=THREE.RepeatWrapping;det.minFilter=THREE.LinearMipmapLinearFilter;det.magFilter=THREE.LinearFilter;det.generateMipmaps=true;det.anisotropy=4;det.needsUpdate=true;return det}
 export const RIM={c:new THREE.Color('#9fc4ff'),f:{value:1}};
-function matiere(det1){const U={uDet:{value:details()},uRim:{value:RIM.c},uRimF:RIM.f,uFlash:{value:new THREE.Color(0,0,0)},uTeinte:{value:new THREE.Vector4(1,1,1,0)},uHue:{value:0},uEmi:{value:1},uAlpha:{value:1},uDf:{value:det1?1:0}};
+function matiere(det1){const U={uDet:{value:details()},uRim:{value:RIM.c},uAt:{value:null},uAtF:{value:0},uTy:{value:1.685},uRimF:RIM.f,uFlash:{value:new THREE.Color(0,0,0)},uTeinte:{value:new THREE.Vector4(1,1,1,0)},uHue:{value:0},uEmi:{value:1},uAlpha:{value:1},uDf:{value:det1?1:0}};
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1});m.userData.U=U;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aM;attribute vec2 aE;varying vec3 vB,vBn;varying vec4 vM;varying float vE;flat varying float vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;vBn=normal;vM=aM;vE=aE.x;vL=floor(aM.x*255.+.5);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-precision highp sampler2DArray;uniform sampler2DArray uDet;uniform vec3 uRim,uFlash;uniform vec4 uTeinte;uniform float uRimF,uHue,uEmi,uAlpha,uDf;varying vec3 vB,vBn;varying vec4 vM;varying float vE;flat varying float vL;
+precision highp sampler2DArray;uniform sampler2DArray uDet;uniform vec3 uRim,uFlash;uniform vec4 uTeinte;uniform float uRimF,uHue,uEmi,uAlpha,uDf,uAtF,uTy;uniform sampler2D uAt;varying vec3 vB,vBn;varying vec4 vM;varying float vE;flat varying float vL;
 float ech(float l){return l<.5?11.:l<1.5?26.:l<2.5?9.:l<3.5?6.:l<4.5?9.:l<5.5?9.:l<6.5?4.:l<7.5?5.:12.;}
 vec3 teinte(vec3 c,float a){vec3 k=vec3(.57735);float co=cos(a);return c*co+cross(k,c)*sin(a)+k*dot(k,c)*(1.-co);}
-float gDc;vec3 gDn;`)
-    .replace('#include <color_fragment>',`vec3 cB=pow(clamp(vColor.rgb,0.,1.),vec3(2.2));if(uHue!=0.&&vL>.5)cB=max(teinte(cB,uHue),0.);
+float gDc;vec3 gDn;
+vec4 vue(vec2 o,vec2 t,float e,vec2 q){vec2 p=o+t*.5+q*vec2(e,-e);p=clamp(p,o+1.,o+t-1.)/2048.;return texture2D(uAt,vec2(p.x,1.-p.y));}
+vec3 fin(vec3 c){vec3 a=abs(vBn),b=vB;bool t=abs(b.x)<.177&&abs(b.y-uTy)<.225&&abs(b.z+.01)<.177;float sz=vBn.z<0.?-1.:1.,sx=vBn.x<0.?-1.:1.;vec4 z,x;
+if(t){z=vue(vec2(sz>0.?0.:512.,1400.),vec2(512.,648.),1422.,vec2(b.x*sz,b.y-uTy));x=vue(vec2(sx>0.?1024.:1536.,1400.),vec2(512.,648.),1422.,vec2((-b.z-.01)*sx,b.y-uTy));}
+else{z=vue(vec2(sz>0.?0.:900.,0.),vec2(900.,1400.),620.,vec2(b.x*sz,b.y-1.129));x=vue(vec2(1800.,sx>0.?0.:700.),vec2(248.,700.),310.,vec2((-b.z-.05)*sx,b.y-1.129));}
+float wz=smoothstep(.16,.5,a.z)*smoothstep(.050,.022,abs(z.a*1.5-1.-b.z)),wx=smoothstep(.16,.5,a.x)*smoothstep(.050,.022,abs(x.a*1.5-.75-b.x))*(t?1.:.55);wz*=a.z*a.z;wx*=a.x*a.x;float w=wz+wx;return w<.01?c:mix(c,(z.rgb*wz+x.rgb*wx)/w,min(1.,w*3.));}`)
+    .replace('#include <color_fragment>',`vec3 cB=clamp(vColor.rgb,0.,1.);if(uAtF>.5)cB=fin(cB);cB=pow(cB,vec3(2.2));if(uHue!=0.&&vL>.5)cB=max(teinte(cB,uHue),0.);
 gDc=.5;gDn=vec3(0.);if(uDf>.5&&vL!=8.){float e=ech(vL);vec3 w=pow(abs(vBn)+1e-4,vec3(4.));w/=(w.x+w.y+w.z);vec4 a=texture(uDet,vec3(vB.zy*e,vL)),b=texture(uDet,vec3(vB.xz*e,vL)),c=texture(uDet,vec3(vB.xy*e,vL));gDc=a.b*w.x+b.b*w.y+c.b*w.z;gDn=vec3(0.,a.g-.502,a.r-.502)*w.x+vec3(b.r-.502,0.,b.g-.502)*w.y+vec3(c.r-.502,c.g-.502,0.)*w.z;}
 cB*=mix(1.,.55+gDc*.9,vL<.5?.35:.75);diffuseColor.rgb=mix(cB,uTeinte.rgb*(dot(cB,vec3(.4))+.12),uTeinte.a);diffuseColor.a*=uAlpha;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vM.z+(.5-gDc)*.28,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(vM.w,0.,1.);')
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 bx=dFdx(vB),by=dFdy(vB);float qx=dot(gDn,bx)*max(1e-4,1./max(dot(bx,bx),1e-9)),qy=dot(gDn,by)*max(1e-4,1./max(dot(by,by),1e-9));vec3 g=dx*(dot(gDn,bx)/max(length(bx)*length(dx),1e-7))+dy*(dot(gDn,by)/max(length(by)*length(dy),1e-7));g=clamp(g,-1.5,1.5);vec3 nn=normal+g*(vL<.5?.55:1.);normal=dot(nn,nn)>1e-6?normalize(nn):normal;}`)
-    .replace('#include <aomap_fragment>',`float oc=clamp(vM.y,0.,1.);reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oc;reflectedLight.directDiffuse*=mix(.6,1.,oc);
+    .replace('#include <aomap_fragment>',`float oc=clamp(vM.y,0.,1.);reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oc;reflectedLight.directSpecular*=smoothstep(.15,.6,oc);reflectedLight.directDiffuse*=mix(.6,1.,oc);
 {float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);float fr=pow(1.-nv,3.);vec3 up=normalize((viewMatrix*vec4(0.,.55,-1.,0.)).xyz);float bk=clamp(dot(normal,up)*.8+.35,0.,1.);totalEmissiveRadiance+=uRim*fr*bk*oc*uRimF*(.35+diffuseColor.rgb);if(vL<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.22,.05,.03)*pow(1.-nv,1.6)*oc;}
+{float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.),f3=pow(1.-nv,3.);if(vL>.5&&vL<1.5)reflectedLight.indirectDiffuse*=1.+1.4*f3;
+#if NUM_DIR_LIGHTS>0
+vec3 Ld=directionalLights[0].direction,Lc=directionalLights[0].color;float nl=dot(normal,Ld);
+if(vL<.5){float w=smoothstep(-.42,.18,nl)*(1.-smoothstep(.0,.55,nl));reflectedLight.directDiffuse+=diffuseColor.rgb*Lc*vec3(.115,.030,.012)*w*oc;}
+if(vL>8.5){vec3 T=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;T=normalize(T-normal*dot(T,normal)+1e-4)+normal*(gDc-.5)*.5;vec3 Hh=normalize(Ld+normalize(vViewPosition));float th=dot(normalize(T),Hh);float sp=pow(max(0.,1.-th*th),70.);reflectedLight.directSpecular+=Lc*(cB*1.6+.05)*sp*.55*clamp(nl+.35,0.,1.)*oc;}
+#endif
+}
 totalEmissiveRadiance+=cB*clamp(vE,0.,1.)*uEmi*2.6;totalEmissiveRadiance+=uFlash;`)};
-  m.customProgramCacheKey=()=>'perso1';return m}
+  m.customProgramCacheKey=()=>'perso2';return m}
 // ---------- yeux ----------
 const texYeux=new Map();
 function yeuxTex(ir,bl,sp){const k=ir+bl+sp;if(texYeux.has(k))return texYeux.get(k);const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle=bl;g.fillRect(0,0,256,256);for(let i=0;i<26;i++){g.strokeStyle='rgba(170,40,30,.16)';g.lineWidth=1;g.beginPath();const x=(i*41)%256;g.moveTo(x,256);g.quadraticCurveTo(x+8,150,x+((i*17)%20)-10,78);g.stroke()}
@@ -48,13 +60,14 @@ function yeuxTex(ir,bl,sp){const k=ir+bl+sp;if(texYeux.has(k))return texYeux.get
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;texYeux.set(k,t);return t}
 // ---------- fichiers ----------
 const cache=new Map();
-export function charge(id){if(!cache.has(id))cache.set(id,(async()=>{await MD.ready;const r=await fetch('persos/'+id+'.bin');if(!r.ok)throw Error('perso '+id);let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===0x1f&&u[1]===0x8b)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const chargeAt=id=>fetch('persos/'+id+'.webp').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',imageOrientation:'flipY',colorSpaceConversion:'none',...(charge.max<2048?{resizeWidth:charge.max,resizeHeight:charge.max,resizeQuality:'high'}:{})})).then(i=>{const t=new THREE.Texture(i);t.flipY=false;t.premultiplyAlpha=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;return t}).catch(()=>null);
+export function charge(id){if(!cache.has(id))cache.set(id,(async()=>{const at=charge.max?chargeAt(id):null;await MD.ready;const r=await fetch('persos/'+id+'.bin');if(!r.ok)throw Error('perso '+id);let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===0x1f&&u[1]===0x8b)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const l=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));const V=new Uint8Array(H.n*28),I=new Uint8Array(H.i*4);MD.decodeVertexBuffer(V,H.n,28,new Uint8Array(b,4+l,H.v));MD.decodeIndexBuffer(I,H.i,4,new Uint8Array(b,4+l+H.v,H.x));
   const g=new THREE.BufferGeometry(),n=H.n,D=new DataView(V.buffer),P=new Float32Array(n*3),N=new Int8Array(n*4),C=new Uint8Array(n*4),M=new Uint8Array(n*4),E=new Uint8Array(n*4),S=new Uint8Array(n*4),W=new Uint8Array(n*4);
   for(let i=0;i<n;i++){const o=i*28;for(let k=0;k<3;k++){P[3*i+k]=H.mn[k]+D.getUint16(o+2*k,true)/65535*(H.mx[k]-H.mn[k]);N[4*i+k]=D.getInt8(o+8+k);C[4*i+k]=V[o+12+k]}C[4*i+3]=255;M[4*i]=V[o+6];M[4*i+1]=V[o+11];M[4*i+2]=V[o+15];M[4*i+3]=V[o+16];E[4*i]=V[o+17];for(let k=0;k<4;k++){S[4*i+k]=V[o+20+k];W[4*i+k]=V[o+24+k]}}
   g.setAttribute('position',new THREE.BufferAttribute(P,3));const na=new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N,4),3,0,true);g.setAttribute('normal',na);g.setAttribute('color',new THREE.BufferAttribute(C,4,true));g.setAttribute('aM',new THREE.BufferAttribute(M,4,true));g.setAttribute('aE',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(E,4),2,0,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(S,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4,true));
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(I.buffer),1));return{H,g}})().catch(e=>{cache.delete(id);throw e}));return cache.get(id)}
-export function oublie(garde){for(const[k,p]of cache)if(!garde.includes(k)){cache.delete(k);p.then(o=>o.g.dispose()).catch(()=>{})}}
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(I.buffer),1));return{H,g,at:await at}})().catch(e=>{cache.delete(id);throw e}));return cache.get(id)}
+export function oublie(garde){for(const[k,p]of cache)if(!garde.includes(k)){cache.delete(k);p.then(o=>{o.g.dispose();o.at&&o.at.dispose()}).catch(()=>{})}}
 // ---------- pose ----------
 // 0-2 bassin x,y,z | 3 lacet 4 penche 5 roulis | 6-8 torse relatif | 9-11 tête | 12-14 main G | 15-17 main D | 18-20 pied G 21 pointe | 22-24 pied D 25 pointe | 26 bascule | 27 coude G 28 coude D | 29 genoux ouverts | 30 ailes | 31 salto
 export const NP=32;
@@ -66,7 +79,7 @@ function base(d,e,o){// quaternion du repère (d, e⊥, d×e)
 export class Combattant3D{
   constructor(don,opt={}){const{H,g}=don;this.H=H;this.J=H.J.map(p=>new THREE.Vector3(...p));this.E=H.e;this.grp=new THREE.Group();this.rig=new THREE.Group();this.grp.add(this.rig);
     this.os=H.J.map((p,i)=>{const b=new THREE.Bone();b.position.set(...p);this.rig.add(b);return b});const inv=this.J.map(p=>new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z));
-    this.mat=matiere(opt.detail!==false);this.U=this.mat.userData.U;this.mesh=new THREE.SkinnedMesh(g,this.mat);this.mesh.frustumCulled=false;this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.rig.add(this.mesh);this.sq=new THREE.Skeleton(this.os,inv);this.mesh.bind(this.sq,new THREE.Matrix4());
+    this.mat=matiere(opt.detail!==false);this.U=this.mat.userData.U;if(don.at){this.U.uAt.value=don.at;this.U.uAtF.value=1}this.U.uTy.value=H.J[4][1]+.115;this.mesh=new THREE.SkinnedMesh(g,this.mat);this.mesh.frustumCulled=false;this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.rig.add(this.mesh);this.sq=new THREE.Skeleton(this.os,inv);this.mesh.bind(this.sq,new THREE.Matrix4());
     if(H.yeux){const oe=opt.oeil||['#5a3a1c','#efeae4'];const G=new THREE.SphereGeometry(H.ry,24,18);G.rotateX(PI/2);const M=new THREE.MeshStandardMaterial({map:yeuxTex(oe[0],oe[1],oe[2]),roughness:.06,metalness:0,envMapIntensity:1.4});if(oe[3]){M.emissive=new THREE.Color(oe[0]);M.emissiveMap=M.map;M.emissiveIntensity=oe[3]}this.yeux=H.yeux.map(p=>{const m=new THREE.Mesh(G,M);m.position.set(p[0]-H.J[4][0],p[1]-H.J[4][1],p[2]-H.J[4][2]);this.os[4].add(m);return m})}
     const J=this.J;this.lb=[J[7].distanceTo(J[6]),J[8].distanceTo(J[7])];this.lj=[J[14].distanceTo(J[13]),J[15].distanceTo(J[14])];this.bras=this.lb[0]+this.lb[1];this.jambe=J[13].y-J[15].y;this.dq=J.map(()=>q4());
     // repères de repos des membres
@@ -118,3 +131,5 @@ export class Combattant3D{
   bout(i,o){return o.copy(this.os[i].position).applyMatrix4(this.rig.matrixWorld)}
   libere(){this.mat.dispose();this.sq.dispose();if(this.yeux)this.yeux.forEach(m=>{m.geometry.dispose();m.material.dispose()});this.grp.removeFromParent()}
 }
+
+charge.max=2048;

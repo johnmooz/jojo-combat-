@@ -5,7 +5,7 @@ for(const f of fs.readdirSync(D+'/locales'))if(!['fr.pak','en-US.pak'].includes(
 fs.rmSync(D+'/resources/default_app.asar',{force:true});const A=D+'/resources/app';fs.cpSync(new URL('exe',import.meta.url).pathname,A,{recursive:true});fs.rmSync(A+'/icone.png',{force:true});fs.cpSync(new URL('../jeu',import.meta.url).pathname,A+'/jeu',{recursive:true});
 const e=PE.NtExecutable.from(fs.readFileSync(D+'/electron.exe')),r=PE.NtExecutableResource.from(e),ic=RE.Data.IconFile.from(fs.readFileSync(new URL('exe/icone.ico',import.meta.url).pathname));
 for(const g of RE.Resource.IconGroupEntry.fromEntries(r.entries))RE.Resource.IconGroupEntry.replaceIconsForResource(r.entries,g.id,g.lang,ic.icons.map(i=>i.data));
-const v=RE.Resource.VersionInfo.fromEntries(r.entries)[0];v.setFileVersion(1,0,0,0);v.setProductVersion(1,0,0,0);for(const l of v.getAllLanguagesForStringValues())v.setStringValues(l,{ProductName:N,FileDescription:N,CompanyName:'',InternalName:N,OriginalFilename:N+'.exe'});v.outputToResourceEntries(r.entries);r.outputResource(e);fs.writeFileSync(`${D}/${N}.exe`,Buffer.from(e.generate()));fs.unlinkSync(D+'/electron.exe');
+const v=RE.Resource.VersionInfo.fromEntries(r.entries)[0];v.setFileVersion(2,0,0,0);v.setProductVersion(2,0,0,0);for(const l of v.getAllLanguagesForStringValues())v.setStringValues(l,{ProductName:N,FileDescription:N,CompanyName:'',InternalName:N,OriginalFilename:N+'.exe'});v.outputToResourceEntries(r.entries);r.outputResource(e);fs.writeFileSync(`${D}/${N}.exe`,Buffer.from(e.generate()));fs.unlinkSync(D+'/electron.exe');
 fs.writeFileSync(D+'/LISEZ-MOI.txt','\ufeff'+`JOJO COMBAT
 
 Pour jouer : double-clique sur "Jojo Combat.exe" (garde tous les fichiers dans ce dossier).

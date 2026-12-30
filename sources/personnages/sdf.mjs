@@ -38,7 +38,8 @@ export function champ(B,L,x,y,z,out){let d=1e3;
   for(const p of L.P)if(!p.o.dur){d=sminp(d,dist(p,x,y,z),p.k)}
   for(const p of L.neg)if(!p.dur)d=smaxp(d,-dist(p,x,y,z),p.k);
   let src=null,da=null;
-  if(B.couches.length&&d<.06){const z0=B.zone(x,y,z);for(const c of B.couches){const q=c.f(z0,x,y,z);if(q>0){const e=c.ep*min(1,q/.004)+(c.pli?c.pli(z0,x,y,z)*min(1,q/.02):0);if(e>0||c.creuse){if(c.ample){if(da===null){da=1e3;for(const p of L.P)if(!p.o.dur&&!p.o.fin)da=sminp(da,dist(p,x,y,z),p.k*1.9)}const w=min(1,q/.03);d=min(d,d+(da-d)*w)}d-=e;src=c}}}}
+  if(B.couches.length&&d<.06){const z0=B.zone(x,y,z);for(const c of B.couches){const q=c.f(z0,x,y,z);if(q>0){const e=c.ep*min(1,q/.004)+(c.pli?c.pli(z0,x,y,z)*min(1,q/.02):0);if(e>0||c.creuse){if(c.ample&&B.mh){const w=min(1,q/.03);d-=.007*w}else if(c.ample){if(da===null){da=1e3;for(const p of L.P)if(!p.o.dur&&!p.o.fin)da=sminp(da,dist(p,x,y,z),p.k*1.9)}const w=min(1,q/.03);d=min(d,d+(da-d)*w)}d-=e;src=c}}}}
+  if(B.mh&&y<B.J[13][1]-.075&&abs(x)<.03){/* entrejambe */const e=.005-abs(x);if(d<e)d=e}
   if(B.relief&&!src&&d<.05)d-=B.relief(x,y,z);
   let hard=null;
   for(const p of L.P)if(p.o.dur){let e=dist(p,x,y,z);if(p.o.dep&&e<.04)e-=p.o.dep(x,y,z);if(p.o.k2){const n=sminp(d,e,p.o.k2);if(e<d)hard=p;d=n}else if(e<d){d=e;hard=p}}
